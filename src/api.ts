@@ -164,6 +164,8 @@ export interface ApiBitacoraEntry {
     event_type: string
     user_name: string | null
     document_tipo: string | null
+    client_ip: string | null
+    success: boolean
     timestamp: string
 }
 

@@ -44,11 +44,11 @@ async function handleUploadCertificate() {
   certSuccessMsg.value = null
 
   try {
-    const cert = await api.certificates.upload(props.agent.id, certFile.value, certPassword.value)
-    certSuccessMsg.value = `Certificado "${cert.subject_cn || 'OK'}" cargado exitosamente.`
+    await api.certificates.upload(props.agent.id, certFile.value, certPassword.value)
     certFile.value = null
     certPassword.value = ''
     emit('updated')
+    emit('close')
   } catch (err: any) {
     certErrorMsg.value = err.message || 'Error al cargar el certificado digital.'
   } finally {
