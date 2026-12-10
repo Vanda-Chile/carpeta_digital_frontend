@@ -5,7 +5,6 @@ import { api, type ApiDocumentType } from '../api'
 
 interface Draft {
   tipo_cde: string
-  descripcion_cde: string
 }
 
 const types = ref<ApiDocumentType[]>([])
@@ -27,16 +26,11 @@ const filtered = computed(() => {
 })
 
 function draftFor(tipo: ApiDocumentType): Draft {
-  return drafts.value[tipo.id] ?? {
-    tipo_cde: tipo.tipo_cde ?? '',
-    descripcion_cde: tipo.descripcion_cde ?? '',
-  }
+  return drafts.value[tipo.id] ?? { tipo_cde: tipo.tipo_cde ?? '' }
 }
 
 function dirty(tipo: ApiDocumentType): boolean {
-  const draft = draftFor(tipo)
-  return draft.tipo_cde !== (tipo.tipo_cde ?? '')
-    || draft.descripcion_cde !== (tipo.descripcion_cde ?? '')
+  return draftFor(tipo).tipo_cde !== (tipo.tipo_cde ?? '')
 }
 
 async function load() {
@@ -51,7 +45,6 @@ async function load() {
     cdeTypes.value = official
     drafts.value = Object.fromEntries(rows.map(tipo => [tipo.id, {
       tipo_cde: tipo.tipo_cde ?? '',
-      descripcion_cde: tipo.descripcion_cde ?? '',
     }]))
   } catch (err: unknown) {
     errorMsg.value = err instanceof Error ? err.message : 'No se pudieron cargar los tipos.'
@@ -68,15 +61,11 @@ async function save(tipo: ApiDocumentType) {
   try {
     const saved = await api.documentTypes.update(tipo.id, {
       tipo_cde: draft.tipo_cde,
-      descripcion_cde: draft.descripcion_cde,
     })
     types.value = types.value.map(row => row.id === saved.id ? saved : row)
     drafts.value = {
       ...drafts.value,
-      [saved.id]: {
-        tipo_cde: saved.tipo_cde ?? '',
-        descripcion_cde: saved.descripcion_cde ?? '',
-      },
+      [saved.id]: { tipo_cde: saved.tipo_cde ?? '' },
     }
     successMsg.value = `Se guardó la homologación de "${saved.nombre}".`
   } catch (err: unknown) {
@@ -96,7 +85,7 @@ onMounted(load)
       <div class="mb-6">
         <h1 class="text-2xl font-black text-slate-900 tracking-tight">Tipos de documento</h1>
         <p class="text-xs text-slate-500 mt-1">
-          El tipo CDE es el valor del esquema que se escribe en CARPETA.xml. La descripción solo se agrega cuando se completa.
+          El tipo CDE es el valor del esquema que se escribe en CARPETA.xml. La observación del documento se escribe aparte, en la descripción.
         </p>
       </div>
 
@@ -127,7 +116,6 @@ onMounted(load)
               <tr class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-100">
                 <th class="py-3 px-4">Nombre</th>
                 <th class="py-3 px-4">Tipo CDE</th>
-                <th class="py-3 px-4">Descripción CDE</th>
                 <th class="py-3 px-4"></th>
               </tr>
             </thead>
@@ -143,15 +131,6 @@ onMounted(load)
                     <option v-for="name in cdeTypes" :key="name" :value="name">{{ name }}</option>
                   </select>
                 </td>
-                <td class="py-3 px-4">
-                  <input
-                    v-model="drafts[tipo.id].descripcion_cde"
-                    type="text"
-                    maxlength="1000"
-                    placeholder="Solo si corresponde"
-                    class="w-full min-w-52 rounded-lg border border-slate-200 px-2 py-1.5 text-xs"
-                  />
-                </td>
                 <td class="py-3 px-4 text-right">
                   <button
                     class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold disabled:opacity-40"
@@ -163,7 +142,7 @@ onMounted(load)
                 </td>
               </tr>
               <tr v-if="filtered.length === 0">
-                <td colspan="4" class="py-8 text-center text-slate-400">Sin resultados.</td>
+                <td colspan="3" class="py-8 text-center text-slate-400">Sin resultados.</td>
               </tr>
             </tbody>
           </table>

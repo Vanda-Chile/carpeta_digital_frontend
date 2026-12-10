@@ -163,7 +163,6 @@ export interface ApiDocumentType {
     nombre: string
     activo: boolean
     tipo_cde?: string | null
-    descripcion_cde?: string | null
 }
 
 export interface ApiBitacoraEntry {
@@ -285,7 +284,6 @@ export const api = {
             nombre?: string
             activo?: boolean
             tipo_cde?: string | null
-            descripcion_cde?: string | null
         }) =>
             request<ApiDocumentType>(`/document-types/${id}`, {
                 method: 'PATCH',
