@@ -97,6 +97,11 @@ export interface ApiChecklistType {
     nombre: string
 }
 
+export interface ApiChecklistDefaults {
+    importacion: ApiChecklistType[]
+    exportacion: ApiChecklistType[]
+}
+
 export interface ApiPaginatedFolders {
     items: ApiFolder[]
     total: number
@@ -157,6 +162,8 @@ export interface ApiDocumentType {
     id: number
     nombre: string
     activo: boolean
+    tipo_cde?: string | null
+    descripcion_cde?: string | null
 }
 
 export interface ApiBitacoraEntry {
@@ -266,13 +273,20 @@ export const api = {
             request<ApiDocumentType[]>('/document-types/'),
         listAll: () =>
             request<ApiDocumentType[]>('/document-types/all'),
+        cdeTypes: () =>
+            request<string[]>('/document-types/cde-types'),
         create: (nombre: string) =>
             request<ApiDocumentType>('/document-types/', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ nombre }),
             }),
-        update: (id: number, payload: { nombre?: string; activo?: boolean }) =>
+        update: (id: number, payload: {
+            nombre?: string
+            activo?: boolean
+            tipo_cde?: string | null
+            descripcion_cde?: string | null
+        }) =>
             request<ApiDocumentType>(`/document-types/${id}`, {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
@@ -474,6 +488,13 @@ export const api = {
     },
     agents: {
         getMyAgency: () => request<ApiAgencyDetails>('/agents/my-agency'),
+        checklistDefaults: () => request<ApiChecklistDefaults>('/agents/checklist-defaults'),
+        saveChecklistDefaults: (payload: { importacion: number[]; exportacion: number[] }) =>
+            request<ApiChecklistDefaults>('/agents/checklist-defaults', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+            }),
         list: () => request<ApiAgent[]>('/agents/'),
         create: (payload: { name: string; code?: string; rut?: string; pin: boolean; slot: boolean }) =>
             request<ApiAgent>('/agents/', {

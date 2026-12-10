@@ -2,7 +2,7 @@
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import AppHeader from '../components/AppHeader.vue'
-import { api, type ApiClient, type ApiAgent, type ApiDocumentType } from '../api'
+import { api, type ApiClient, type ApiAgent, type ApiChecklistType, type ApiDocumentType } from '../api'
 
 const router = useRouter()
 
@@ -11,36 +11,22 @@ const agents = ref<ApiAgent[]>([])
 const selectedAgentId = ref('')
 
 // ── Checklist of required document types ─────────────────────────────────────
-// Names must match document_types.nombre. Missing names are skipped.
-const CHECKLIST_DEFAULTS: Record<'importacion' | 'exportacion', string[]> = {
-  importacion: [
-    'FACTURA COMERCIAL',
-    'CONOCIMIENTO DE EMBARQUE (BL)',
-    'MANDATO',
-    'DIN',
-    'DECL. JURADA DEL VALOR Y SUS ELEMENTOS'
-  ],
-  exportacion: [
-    'FACTURA COMERCIAL',
-    'DOCUMENTO TRANSPORTE',
-    'MANDATO',
-    'DUS'
-  ],
-}
-
+// Defaults come from the organization's saved lists.
 const operacion = ref<'importacion' | 'exportacion'>('importacion')
 const documentTypes = ref<ApiDocumentType[]>([])
+const checklistDefaults = ref<Record<'importacion' | 'exportacion', ApiChecklistType[]>>({
+  importacion: [],
+  exportacion: [],
+})
 const checklist = ref<ApiDocumentType[]>([])
 const tipoQuery = ref('')
 const dropdownOpen = ref(false)
 const dropdownRef = ref<HTMLDivElement | null>(null)
 
 function defaultsFor(kind: 'importacion' | 'exportacion'): ApiDocumentType[] {
-  const byName = new Map(
-    documentTypes.value.map(tipo => [tipo.nombre.trim().toLowerCase(), tipo]),
-  )
-  return CHECKLIST_DEFAULTS[kind].flatMap(name => {
-    const match = byName.get(name.trim().toLowerCase())
+  const byId = new Map(documentTypes.value.map(tipo => [tipo.id, tipo]))
+  return checklistDefaults.value[kind].flatMap(tipo => {
+    const match = byId.get(tipo.id)
     return match ? [match] : []
   })
 }
@@ -74,6 +60,15 @@ onMounted(async () => {
     documentTypes.value = await api.documentTypes.listActive()
   } catch {
     documentTypes.value = []
+  }
+  try {
+    const defaults = await api.agents.checklistDefaults()
+    checklistDefaults.value = {
+      importacion: defaults.importacion,
+      exportacion: defaults.exportacion,
+    }
+  } catch {
+    checklistDefaults.value = { importacion: [], exportacion: [] }
   }
   applyChecklistDefaults()
   document.addEventListener('mousedown', onOutsideClick)

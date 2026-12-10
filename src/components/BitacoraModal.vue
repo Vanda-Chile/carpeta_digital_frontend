@@ -10,25 +10,24 @@ const loading = ref(true)
 const error = ref<string | null>(null)
 
 const EVENT_LABELS: Record<string, (e: ApiBitacoraEntry) => string> = {
-  folder_created: (e) => `El usuario ${e.user_name ?? 'desconocido'} creó esta carpeta.`,
+  folder_created: () => 'Creó esta carpeta.',
   document_added: (e) =>
-    `${e.user_name ?? 'Desconocido'} agregó documento${e.document_tipo ? ` "${e.document_tipo}"` : ''}.`,
+    `Agregó documento${e.document_tipo ? ` "${e.document_tipo}"` : ''}.`,
   document_modified: (e) =>
-    `${e.user_name ?? 'Desconocido'} modificó documento${e.document_tipo ? ` "${e.document_tipo}"` : ''}.`,
+    `Modificó documento${e.document_tipo ? ` "${e.document_tipo}"` : ''}.`,
   document_accepted: (e) =>
-    `${e.user_name ?? 'Desconocido'} aceptó el documento${e.document_tipo ? ` "${e.document_tipo}"` : ''}.`,
+    `Aceptó el documento${e.document_tipo ? ` "${e.document_tipo}"` : ''}.`,
   document_rejected: (e) =>
-    `${e.user_name ?? 'Desconocido'} rechazó el documento${e.document_tipo ? ` "${e.document_tipo}"` : ''}.`,
-  folder_closed: () => 'Carpeta cerrada.',
-  folder_signed: (e) => `${e.user_name ?? 'Desconocido'} firmó la carpeta.`,
-  folder_reopened: (e) => `${e.user_name ?? 'Desconocido'} reabrió la carpeta.`,
-  checklist_updated: (e) => `${e.user_name ?? 'Desconocido'} actualizó la checklist.`,
-  download_access: (e) => {
-    const ip = e.client_ip ?? e.user_name ?? 'IP desconocida'
-    return e.success === false
-      ? `Intento de acceso al enlace de descarga desde ${ip} rechazado.`
-      : `Acceso al enlace de descarga desde ${ip}.`
-  },
+    `Rechazó el documento${e.document_tipo ? ` "${e.document_tipo}"` : ''}.`,
+  sent_to_aduana: () => 'Envió el enlace a Aduana.',
+  folder_closed: () => 'Cerró la carpeta.',
+  folder_signed: () => 'Firmó la carpeta.',
+  folder_reopened: () => 'Reabrió la carpeta.',
+  checklist_updated: () => 'Actualizó la checklist.',
+  download_access: (e) =>
+    e.success === false
+      ? 'Intento de acceso al enlace de descarga rechazado.'
+      : 'Acceso al enlace de descarga.',
 }
 
 function eventLabel(entry: ApiBitacoraEntry): string {

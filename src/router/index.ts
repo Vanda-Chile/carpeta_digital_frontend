@@ -11,6 +11,7 @@ import AllowlistView from '../views/AllowlistView.vue'
 import RevisionsView from '../views/RevisionsView.vue'
 import OrganizationsView from '../views/OrganizationsView.vue'
 import AgencyInfoView from '../views/AgencyInfoView.vue'
+import DocumentTypesView from '../views/DocumentTypesView.vue'
 import { useAuthStore } from '../stores/authStore'
 
 const router = createRouter({
@@ -28,6 +29,7 @@ const router = createRouter({
         { path: '/contacts', component: ContactsView },
         { path: '/info-organizacional', component: AgencyInfoView },
         { path: '/organizaciones', component: OrganizationsView, meta: { requiresSystemFlag: true } },
+        { path: '/tipos-documento', component: DocumentTypesView, meta: { requiresSystemFlag: true } },
         { path: '/direcciones-permitidas', component: AllowlistView, meta: { requiresSystemFlag: true } },
     ],
 })

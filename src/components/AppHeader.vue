@@ -265,6 +265,15 @@ function logout() {
             >
               Direcciones permitidas
             </button>
+            <button
+              v-if="auth.systemFlag"
+              class="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-indigo-700 font-medium
+                     hover:bg-indigo-50 transition text-left"
+              role="menuitem"
+              @click="goTo('/tipos-documento')"
+            >
+              Tipos de documento
+            </button>
             <!-- Organizaciones (System Users Only) -->
             <button
               v-if="auth.systemFlag"

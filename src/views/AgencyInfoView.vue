@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import AppHeader from '../components/AppHeader.vue'
 import AgentModal from '../components/AgentModal.vue'
 import CertificateModal from '../components/CertificateModal.vue'
-import { api, type ApiAgencyDetails, type ApiAgent } from '../api'
+import { api, type ApiAgencyDetails, type ApiAgent, type ApiChecklistType, type ApiDocumentType } from '../api'
 
 const router = useRouter()
 const agency = ref<ApiAgencyDetails | null>(null)
@@ -27,6 +27,20 @@ async function loadAgencyInfo() {
     agency.value = await api.agents.getMyAgency()
   } catch (err: any) {
     errorMsg.value = err.message || 'Error al cargar los datos de la agencia.'
+    loading.value = false
+    return
+  }
+  checklistError.value = null
+  try {
+    const [types, defaults] = await Promise.all([
+      api.documentTypes.listActive(),
+      api.agents.checklistDefaults(),
+    ])
+    documentTypes.value = types
+    importChecklist.value = defaults.importacion
+    exportChecklist.value = defaults.exportacion
+  } catch (err: any) {
+    checklistError.value = err.message || 'No se pudo cargar la checklist por defecto.'
   } finally {
     loading.value = false
   }
@@ -77,8 +91,81 @@ function isExpired(validUntil?: string | null): boolean {
   return new Date(validUntil).getTime() < Date.now()
 }
 
+// ── Default checklists ────────────────────────────────────────────────────────
+const documentTypes = ref<ApiDocumentType[]>([])
+const importChecklist = ref<ApiChecklistType[]>([])
+const exportChecklist = ref<ApiChecklistType[]>([])
+const checklistSaving = ref(false)
+const checklistError = ref<string | null>(null)
+const impoQuery = ref('')
+const expoQuery = ref('')
+const impoOpen = ref(false)
+const expoOpen = ref(false)
+const checklistRef = ref<HTMLElement | null>(null)
+
+const impoAvailable = computed(() => filterTypes(importChecklist.value, impoQuery.value))
+const expoAvailable = computed(() => filterTypes(exportChecklist.value, expoQuery.value))
+
+function filterTypes(selected: ApiChecklistType[], query: string): ApiDocumentType[] {
+  const taken = new Set(selected.map(item => item.id))
+  const q = query.trim().toLowerCase()
+  return documentTypes.value.filter(tipo => {
+    if (taken.has(tipo.id)) return false
+    return !q || tipo.nombre.toLowerCase().includes(q)
+  })
+}
+
+function addChecklistType(target: 'importacion' | 'exportacion', tipo: ApiDocumentType) {
+  const list = target === 'importacion' ? importChecklist : exportChecklist
+  if (list.value.some(item => item.id === tipo.id)) return
+  list.value = [...list.value, { id: tipo.id, nombre: tipo.nombre }]
+  if (target === 'importacion') {
+    impoQuery.value = ''
+    impoOpen.value = false
+  } else {
+    expoQuery.value = ''
+    expoOpen.value = false
+  }
+}
+
+function removeChecklistType(target: 'importacion' | 'exportacion', id: number) {
+  const list = target === 'importacion' ? importChecklist : exportChecklist
+  list.value = list.value.filter(item => item.id !== id)
+}
+
+async function saveChecklists() {
+  checklistSaving.value = true
+  checklistError.value = null
+  successMsg.value = null
+  try {
+    const saved = await api.agents.saveChecklistDefaults({
+      importacion: importChecklist.value.map(item => item.id),
+      exportacion: exportChecklist.value.map(item => item.id),
+    })
+    importChecklist.value = saved.importacion
+    exportChecklist.value = saved.exportacion
+    successMsg.value = 'Checklist por defecto actualizada.'
+  } catch (err: any) {
+    checklistError.value = err.message || 'No se pudo guardar la checklist.'
+  } finally {
+    checklistSaving.value = false
+  }
+}
+
+function onChecklistOutside(e: MouseEvent) {
+  if (checklistRef.value && !checklistRef.value.contains(e.target as Node)) {
+    impoOpen.value = false
+    expoOpen.value = false
+  }
+}
+
 onMounted(() => {
   loadAgencyInfo()
+  document.addEventListener('mousedown', onChecklistOutside)
+})
+
+onBeforeUnmount(() => {
+  document.removeEventListener('mousedown', onChecklistOutside)
 })
 </script>
 
@@ -286,6 +373,117 @@ onMounted(() => {
                 </tr>
               </tbody>
             </table>
+          </div>
+        </div>
+
+        <!-- Section: Default checklists -->
+        <div ref="checklistRef" class="bg-white rounded-3xl p-6 mt-8 border border-slate-100 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Checklist por defecto</h3>
+              <p class="text-xs text-slate-500">
+                Documentos requeridos al crear una carpeta, según la operación.
+              </p>
+            </div>
+            <button
+              class="inline-flex items-center justify-center px-4 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white font-semibold text-xs rounded-xl transition"
+              :disabled="checklistSaving"
+              @click="saveChecklists"
+            >
+              {{ checklistSaving ? 'Guardando…' : 'Guardar checklist' }}
+            </button>
+          </div>
+
+          <p v-if="checklistError" class="mb-4 text-xs text-rose-600">{{ checklistError }}</p>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <section>
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Importación</h4>
+              <input
+                v-model="impoQuery"
+                type="text"
+                placeholder="Buscar tipo de documento…"
+                class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                @focus="impoOpen = true"
+                @input="impoOpen = true"
+              />
+              <ul
+                v-if="impoOpen"
+                class="mt-1 max-h-40 overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-sm"
+              >
+                <li v-if="impoAvailable.length === 0" class="px-3 py-2 text-xs text-slate-400">Sin resultados.</li>
+                <li v-for="tipo in impoAvailable" :key="tipo.id">
+                  <button
+                    type="button"
+                    class="w-full text-left px-3 py-2 text-xs text-slate-700 hover:bg-indigo-50"
+                    @mousedown.prevent="addChecklistType('importacion', tipo)"
+                  >
+                    {{ tipo.nombre }}
+                  </button>
+                </li>
+              </ul>
+              <ul v-if="importChecklist.length" class="mt-2 space-y-1">
+                <li
+                  v-for="tipo in importChecklist"
+                  :key="tipo.id"
+                  class="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50 px-3 py-1.5"
+                >
+                  <span class="text-xs text-slate-800">{{ tipo.nombre }}</span>
+                  <button
+                    type="button"
+                    class="text-[11px] text-slate-400 hover:text-rose-600"
+                    @click="removeChecklistType('importacion', tipo.id)"
+                  >
+                    Quitar
+                  </button>
+                </li>
+              </ul>
+              <p v-else class="mt-2 text-xs text-slate-400">Sin documentos requeridos.</p>
+            </section>
+
+            <section>
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Exportación</h4>
+              <input
+                v-model="expoQuery"
+                type="text"
+                placeholder="Buscar tipo de documento…"
+                class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                @focus="expoOpen = true"
+                @input="expoOpen = true"
+              />
+              <ul
+                v-if="expoOpen"
+                class="mt-1 max-h-40 overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-sm"
+              >
+                <li v-if="expoAvailable.length === 0" class="px-3 py-2 text-xs text-slate-400">Sin resultados.</li>
+                <li v-for="tipo in expoAvailable" :key="tipo.id">
+                  <button
+                    type="button"
+                    class="w-full text-left px-3 py-2 text-xs text-slate-700 hover:bg-indigo-50"
+                    @mousedown.prevent="addChecklistType('exportacion', tipo)"
+                  >
+                    {{ tipo.nombre }}
+                  </button>
+                </li>
+              </ul>
+              <ul v-if="exportChecklist.length" class="mt-2 space-y-1">
+                <li
+                  v-for="tipo in exportChecklist"
+                  :key="tipo.id"
+                  class="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50 px-3 py-1.5"
+                >
+                  <span class="text-xs text-slate-800">{{ tipo.nombre }}</span>
+                  <button
+                    type="button"
+                    class="text-[11px] text-slate-400 hover:text-rose-600"
+                    @click="removeChecklistType('exportacion', tipo.id)"
+                  >
+                    Quitar
+                  </button>
+                </li>
+              </ul>
+              <p v-else class="mt-2 text-xs text-slate-400">Sin documentos requeridos.</p>
+            </section>
           </div>
         </div>
 
