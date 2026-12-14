@@ -75,6 +75,7 @@ export interface ApiFolder {
     id: string           // system UUID
     numero_despacho: string
     operacion: string    // 'importacion' | 'exportacion'
+    via: string          // 'maritima' | 'terrestre' | 'aerea'
     user_id: string | number
     user_name: string | null
     client_rut: string | null
@@ -97,9 +98,17 @@ export interface ApiChecklistType {
     nombre: string
 }
 
+export type TransportVia = 'maritima' | 'terrestre' | 'aerea'
+
+export interface ApiChecklistViaLists {
+    maritima: ApiChecklistType[]
+    terrestre: ApiChecklistType[]
+    aerea: ApiChecklistType[]
+}
+
 export interface ApiChecklistDefaults {
-    importacion: ApiChecklistType[]
-    exportacion: ApiChecklistType[]
+    importacion: ApiChecklistViaLists
+    exportacion: ApiChecklistViaLists
 }
 
 export interface ApiPaginatedFolders {
@@ -328,6 +337,7 @@ export const api = {
         create: (payload: {
             numero_despacho: string
             operacion?: string
+            via?: string
             client_rut?: string
             client_razon_social?: string
             agent_id?: string
@@ -487,7 +497,10 @@ export const api = {
     agents: {
         getMyAgency: () => request<ApiAgencyDetails>('/agents/my-agency'),
         checklistDefaults: () => request<ApiChecklistDefaults>('/agents/checklist-defaults'),
-        saveChecklistDefaults: (payload: { importacion: number[]; exportacion: number[] }) =>
+        saveChecklistDefaults: (payload: {
+            importacion: { maritima: number[]; terrestre: number[]; aerea: number[] }
+            exportacion: { maritima: number[]; terrestre: number[]; aerea: number[] }
+        }) =>
             request<ApiChecklistDefaults>('/agents/checklist-defaults', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },

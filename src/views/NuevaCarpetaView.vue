@@ -2,7 +2,7 @@
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import AppHeader from '../components/AppHeader.vue'
-import { api, type ApiClient, type ApiAgent, type ApiChecklistType, type ApiDocumentType } from '../api'
+import { api, type ApiClient, type ApiAgent, type ApiChecklistDefaults, type ApiDocumentType, type TransportVia } from '../api'
 
 const router = useRouter()
 
@@ -13,31 +13,37 @@ const selectedAgentId = ref('')
 // ── Checklist of required document types ─────────────────────────────────────
 // Defaults come from the organization's saved lists.
 const operacion = ref<'importacion' | 'exportacion'>('importacion')
+const via = ref<TransportVia>('maritima')
 const documentTypes = ref<ApiDocumentType[]>([])
-const checklistDefaults = ref<Record<'importacion' | 'exportacion', ApiChecklistType[]>>({
-  importacion: [],
-  exportacion: [],
+const emptyViaLists = (): ApiChecklistDefaults['importacion'] => ({
+  maritima: [],
+  terrestre: [],
+  aerea: [],
+})
+const checklistDefaults = ref<ApiChecklistDefaults>({
+  importacion: emptyViaLists(),
+  exportacion: emptyViaLists(),
 })
 const checklist = ref<ApiDocumentType[]>([])
 const tipoQuery = ref('')
 const dropdownOpen = ref(false)
 const dropdownRef = ref<HTMLDivElement | null>(null)
 
-function defaultsFor(kind: 'importacion' | 'exportacion'): ApiDocumentType[] {
+function defaultsFor(kind: 'importacion' | 'exportacion', mode: TransportVia): ApiDocumentType[] {
   const byId = new Map(documentTypes.value.map(tipo => [tipo.id, tipo]))
-  return checklistDefaults.value[kind].flatMap(tipo => {
+  return checklistDefaults.value[kind][mode].flatMap(tipo => {
     const match = byId.get(tipo.id)
     return match ? [match] : []
   })
 }
 
 function applyChecklistDefaults() {
-  checklist.value = defaultsFor(operacion.value)
+  checklist.value = defaultsFor(operacion.value, via.value)
   tipoQuery.value = ''
   dropdownOpen.value = false
 }
 
-watch(operacion, () => {
+watch([operacion, via], () => {
   applyChecklistDefaults()
 })
 
@@ -63,12 +69,9 @@ onMounted(async () => {
   }
   try {
     const defaults = await api.agents.checklistDefaults()
-    checklistDefaults.value = {
-      importacion: defaults.importacion,
-      exportacion: defaults.exportacion,
-    }
+    checklistDefaults.value = defaults
   } catch {
-    checklistDefaults.value = { importacion: [], exportacion: [] }
+    checklistDefaults.value = { importacion: emptyViaLists(), exportacion: emptyViaLists() }
   }
   applyChecklistDefaults()
   document.addEventListener('mousedown', onOutsideClick)
@@ -204,6 +207,7 @@ async function submit() {
         ? {
             numero_despacho: trimmedDespacho.value,
             operacion: operacion.value,
+            via: via.value,
             client_rut: selectedClient.value!.rut,
             agent_id: selectedAgentId.value,
             checklist: checklistIds || undefined,
@@ -211,6 +215,7 @@ async function submit() {
         : {
             numero_despacho: trimmedDespacho.value,
             operacion: operacion.value,
+            via: via.value,
             client_rut: manualRut.value.trim(),
             client_razon_social: manualRazonSocial.value.trim(),
             agent_id: selectedAgentId.value,
@@ -269,6 +274,23 @@ async function submit() {
             >
               <option value="importacion">Importación</option>
               <option value="exportacion">Exportación</option>
+            </select>
+          </div>
+
+          <!-- Vía -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1" for="via">
+              Vía
+            </label>
+            <select
+              id="via"
+              v-model="via"
+              class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900
+                     focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+            >
+              <option value="maritima">Marítima</option>
+              <option value="terrestre">Terrestre</option>
+              <option value="aerea">Aérea</option>
             </select>
           </div>
 

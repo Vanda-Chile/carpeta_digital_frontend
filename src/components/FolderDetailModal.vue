@@ -113,6 +113,9 @@ function copyToClipboard(text: string) {
             >
               {{ props.folder.operacion === 'exportacion' ? 'Exportación' : 'Importación' }}
             </span>
+            <span class="ml-1 inline-block rounded-full bg-slate-200 text-slate-700 px-2.5 py-0.5 font-semibold text-[11px]">
+              {{ props.folder.via === 'terrestre' ? 'Terrestre' : props.folder.via === 'aerea' ? 'Aérea' : 'Marítima' }}
+            </span>
           </div>
 
           <!-- Número de Aceptación -->

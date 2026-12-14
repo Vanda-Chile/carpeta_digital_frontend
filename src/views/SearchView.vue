@@ -485,6 +485,9 @@ function openFolder(uuid: string) {
                     :class="f.operacion === 'exportacion' ? 'bg-amber-100 text-amber-700' : 'bg-blue-100 text-blue-700'"
                     class="rounded-full px-2 py-0.5 text-xs font-medium"
                   >{{ f.operacion === 'exportacion' ? 'Exportación' : 'Importación' }}</span>
+                  <span class="ml-1 rounded-full bg-slate-100 text-slate-600 px-2 py-0.5 text-xs font-medium">
+                    {{ f.via === 'terrestre' ? 'Terrestre' : f.via === 'aerea' ? 'Aérea' : 'Marítima' }}
+                  </span>
                 </td>
                 <td class="px-4 py-3 text-gray-600 whitespace-nowrap">{{ f.client?.rut ?? '—' }}</td>
                 <td class="px-4 py-3 text-gray-600">{{ f.client?.razon_social ?? '—' }}</td>

@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router'
 import AppHeader from '../components/AppHeader.vue'
 import AgentModal from '../components/AgentModal.vue'
 import CertificateModal from '../components/CertificateModal.vue'
-import { api, type ApiAgencyDetails, type ApiAgent, type ApiChecklistType, type ApiDocumentType } from '../api'
+import { api, type ApiAgencyDetails, type ApiAgent, type ApiChecklistType, type ApiDocumentType, type TransportVia } from '../api'
 
 const router = useRouter()
 const agency = ref<ApiAgencyDetails | null>(null)
@@ -37,8 +37,20 @@ async function loadAgencyInfo() {
       api.agents.checklistDefaults(),
     ])
     documentTypes.value = types
-    importChecklist.value = defaults.importacion
-    exportChecklist.value = defaults.exportacion
+    checklistByVia.value = {
+      maritima: {
+        importacion: defaults.importacion.maritima,
+        exportacion: defaults.exportacion.maritima,
+      },
+      terrestre: {
+        importacion: defaults.importacion.terrestre,
+        exportacion: defaults.exportacion.terrestre,
+      },
+      aerea: {
+        importacion: defaults.importacion.aerea,
+        exportacion: defaults.exportacion.aerea,
+      },
+    }
   } catch (err: any) {
     checklistError.value = err.message || 'No se pudo cargar la checklist por defecto.'
   } finally {
@@ -92,9 +104,15 @@ function isExpired(validUntil?: string | null): boolean {
 }
 
 // ── Default checklists ────────────────────────────────────────────────────────
+type FolderOperation = 'importacion' | 'exportacion'
+
 const documentTypes = ref<ApiDocumentType[]>([])
-const importChecklist = ref<ApiChecklistType[]>([])
-const exportChecklist = ref<ApiChecklistType[]>([])
+const checklistVia = ref<TransportVia>('maritima')
+const checklistByVia = ref<Record<TransportVia, Record<FolderOperation, ApiChecklistType[]>>>({
+  maritima: { importacion: [], exportacion: [] },
+  terrestre: { importacion: [], exportacion: [] },
+  aerea: { importacion: [], exportacion: [] },
+})
 const checklistSaving = ref(false)
 const checklistError = ref<string | null>(null)
 const impoQuery = ref('')
@@ -102,9 +120,14 @@ const expoQuery = ref('')
 const impoOpen = ref(false)
 const expoOpen = ref(false)
 const checklistRef = ref<HTMLElement | null>(null)
+const viaOptions: { id: TransportVia; label: string }[] = [
+  { id: 'maritima', label: 'Marítima' },
+  { id: 'terrestre', label: 'Terrestre' },
+  { id: 'aerea', label: 'Aérea' },
+]
 
-const impoAvailable = computed(() => filterTypes(importChecklist.value, impoQuery.value))
-const expoAvailable = computed(() => filterTypes(exportChecklist.value, expoQuery.value))
+const impoAvailable = computed(() => filterTypes(checklistByVia.value[checklistVia.value].importacion, impoQuery.value))
+const expoAvailable = computed(() => filterTypes(checklistByVia.value[checklistVia.value].exportacion, expoQuery.value))
 
 function filterTypes(selected: ApiChecklistType[], query: string): ApiDocumentType[] {
   const taken = new Set(selected.map(item => item.id))
@@ -115,10 +138,18 @@ function filterTypes(selected: ApiChecklistType[], query: string): ApiDocumentTy
   })
 }
 
-function addChecklistType(target: 'importacion' | 'exportacion', tipo: ApiDocumentType) {
-  const list = target === 'importacion' ? importChecklist : exportChecklist
-  if (list.value.some(item => item.id === tipo.id)) return
-  list.value = [...list.value, { id: tipo.id, nombre: tipo.nombre }]
+function selectChecklistVia(next: TransportVia) {
+  checklistVia.value = next
+  impoOpen.value = false
+  expoOpen.value = false
+  impoQuery.value = ''
+  expoQuery.value = ''
+}
+
+function addChecklistType(target: FolderOperation, tipo: ApiDocumentType) {
+  const list = checklistByVia.value[checklistVia.value][target]
+  if (list.some(item => item.id === tipo.id)) return
+  checklistByVia.value[checklistVia.value][target] = [...list, { id: tipo.id, nombre: tipo.nombre }]
   if (target === 'importacion') {
     impoQuery.value = ''
     impoOpen.value = false
@@ -128,9 +159,9 @@ function addChecklistType(target: 'importacion' | 'exportacion', tipo: ApiDocume
   }
 }
 
-function removeChecklistType(target: 'importacion' | 'exportacion', id: number) {
-  const list = target === 'importacion' ? importChecklist : exportChecklist
-  list.value = list.value.filter(item => item.id !== id)
+function removeChecklistType(target: FolderOperation, id: number) {
+  const list = checklistByVia.value[checklistVia.value][target]
+  checklistByVia.value[checklistVia.value][target] = list.filter(item => item.id !== id)
 }
 
 async function saveChecklists() {
@@ -138,12 +169,34 @@ async function saveChecklists() {
   checklistError.value = null
   successMsg.value = null
   try {
+    const ids = (op: FolderOperation, mode: TransportVia) =>
+      checklistByVia.value[mode][op].map(item => item.id)
     const saved = await api.agents.saveChecklistDefaults({
-      importacion: importChecklist.value.map(item => item.id),
-      exportacion: exportChecklist.value.map(item => item.id),
+      importacion: {
+        maritima: ids('importacion', 'maritima'),
+        terrestre: ids('importacion', 'terrestre'),
+        aerea: ids('importacion', 'aerea'),
+      },
+      exportacion: {
+        maritima: ids('exportacion', 'maritima'),
+        terrestre: ids('exportacion', 'terrestre'),
+        aerea: ids('exportacion', 'aerea'),
+      },
     })
-    importChecklist.value = saved.importacion
-    exportChecklist.value = saved.exportacion
+    checklistByVia.value = {
+      maritima: {
+        importacion: saved.importacion.maritima,
+        exportacion: saved.exportacion.maritima,
+      },
+      terrestre: {
+        importacion: saved.importacion.terrestre,
+        exportacion: saved.exportacion.terrestre,
+      },
+      aerea: {
+        importacion: saved.importacion.aerea,
+        exportacion: saved.exportacion.aerea,
+      },
+    }
     successMsg.value = 'Checklist por defecto actualizada.'
   } catch (err: any) {
     checklistError.value = err.message || 'No se pudo guardar la checklist.'
@@ -382,7 +435,7 @@ onBeforeUnmount(() => {
             <div>
               <h3 class="text-base font-bold text-slate-900">Checklist por defecto</h3>
               <p class="text-xs text-slate-500">
-                Documentos requeridos al crear una carpeta, según la operación.
+                Documentos requeridos al crear una carpeta, según la operación y la vía.
               </p>
             </div>
             <button
@@ -395,6 +448,19 @@ onBeforeUnmount(() => {
           </div>
 
           <p v-if="checklistError" class="mb-4 text-xs text-rose-600">{{ checklistError }}</p>
+
+          <div class="flex flex-wrap gap-2 mb-4">
+            <button
+              v-for="item in viaOptions"
+              :key="item.id"
+              type="button"
+              class="px-3 py-1.5 rounded-full text-xs font-semibold transition"
+              :class="checklistVia === item.id ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'"
+              @click="selectChecklistVia(item.id)"
+            >
+              {{ item.label }}
+            </button>
+          </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <section>
@@ -422,9 +488,9 @@ onBeforeUnmount(() => {
                   </button>
                 </li>
               </ul>
-              <ul v-if="importChecklist.length" class="mt-2 space-y-1">
+              <ul v-if="checklistByVia[checklistVia].importacion.length" class="mt-2 space-y-1">
                 <li
-                  v-for="tipo in importChecklist"
+                  v-for="tipo in checklistByVia[checklistVia].importacion"
                   :key="tipo.id"
                   class="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50 px-3 py-1.5"
                 >
@@ -466,9 +532,9 @@ onBeforeUnmount(() => {
                   </button>
                 </li>
               </ul>
-              <ul v-if="exportChecklist.length" class="mt-2 space-y-1">
+              <ul v-if="checklistByVia[checklistVia].exportacion.length" class="mt-2 space-y-1">
                 <li
-                  v-for="tipo in exportChecklist"
+                  v-for="tipo in checklistByVia[checklistVia].exportacion"
                   :key="tipo.id"
                   class="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50 px-3 py-1.5"
                 >

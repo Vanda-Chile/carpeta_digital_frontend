@@ -247,6 +247,9 @@ function formatDateTime(iso: string): string {
         :class="folder.operacion === 'exportacion' ? 'bg-amber-100 text-amber-700' : 'bg-blue-100 text-blue-700'"
         class="rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize"
       >{{ folder.operacion === 'exportacion' ? 'Exportación' : 'Importación' }}</span>
+      <span class="rounded-full bg-slate-100 text-slate-700 px-2.5 py-0.5 text-xs font-semibold">
+        {{ folder.via === 'terrestre' ? 'Terrestre' : folder.via === 'aerea' ? 'Aérea' : 'Marítima' }}
+      </span>
       <span v-if="folder.numero_aceptacion" class="rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 text-xs font-medium">
         N° Aceptación: {{ folder.numero_aceptacion }}
       </span>
