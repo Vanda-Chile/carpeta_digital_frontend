@@ -22,6 +22,7 @@ const filterDesde = ref('')
 const filterHasta = ref('')
 const filterState = ref('')
 const filterOperacion = ref('')
+const filterVia = ref('')
 const filterDocs = ref('')
 const filterNeedsSigning = ref('')
 const sortBy = ref<'created_at' | 'fecha_aceptacion' | 'numero_despacho'>('created_at')
@@ -42,6 +43,7 @@ function applyFilters(page = 1) {
   if (filterUser.value.trim()) query.creating_user = filterUser.value.trim()
   if (filterState.value) query.state = filterState.value
   if (filterOperacion.value) query.operacion = filterOperacion.value
+  if (filterVia.value) query.via = filterVia.value
   if (filterDocs.value) query.has_documents = filterDocs.value
   if (filterNeedsSigning.value) query.needs_signing = filterNeedsSigning.value
   if (filterDesde.value) query.desde = filterDesde.value
@@ -58,6 +60,7 @@ function applyFilters(page = 1) {
     creating_user: filterUser.value.trim() || undefined,
     state: filterState.value || undefined,
     operacion: filterOperacion.value || undefined,
+    via: filterVia.value || undefined,
     has_documents: filterDocs.value || undefined,
     needs_signing: filterNeedsSigning.value || undefined,
     desde: filterDesde.value || undefined,
@@ -79,6 +82,7 @@ function clearFilters() {
   filterHasta.value = ''
   filterState.value = ''
   filterOperacion.value = ''
+  filterVia.value = ''
   filterDocs.value = ''
   filterNeedsSigning.value = ''
   sortBy.value = 'created_at'
@@ -94,6 +98,11 @@ function selectState(stateVal: string) {
 
 function selectOperacion(opVal: string) {
   filterOperacion.value = opVal
+  applyFilters(1)
+}
+
+function selectVia(viaVal: string) {
+  filterVia.value = viaVal
   applyFilters(1)
 }
 
@@ -127,6 +136,7 @@ const hasFilters = computed(() =>
   filterHasta.value ||
   filterState.value !== '' ||
   filterOperacion.value !== '' ||
+  filterVia.value !== '' ||
   filterDocs.value !== '' ||
   filterNeedsSigning.value !== '' ||
   sortBy.value !== 'created_at' ||
@@ -150,6 +160,7 @@ onMounted(async () => {
   if (route.query.creating_user) filterUser.value = route.query.creating_user as string
   if (route.query.state) filterState.value = route.query.state as string
   if (route.query.operacion) filterOperacion.value = route.query.operacion as string
+  if (route.query.via) filterVia.value = route.query.via as string
   if (route.query.has_documents) filterDocs.value = route.query.has_documents as string
   if (route.query.needs_signing) filterNeedsSigning.value = route.query.needs_signing as string
   if (route.query.desde) filterDesde.value = route.query.desde as string
@@ -306,6 +317,20 @@ function openFolder(uuid: string) {
                 : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'"
               class="rounded-full px-3 py-1 text-xs font-medium transition cursor-pointer"
               @click="selectOperacion(opt.value)"
+            >{{ opt.label }}</button>
+          </div>
+
+          <!-- Vía -->
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-medium text-gray-500">Vía:</span>
+            <button
+              v-for="opt in [{ value: '', label: 'Todas' }, { value: 'maritima', label: 'Marítima' }, { value: 'terrestre', label: 'Terrestre' }, { value: 'aerea', label: 'Aérea' }]"
+              :key="opt.value"
+              :class="filterVia === opt.value
+                ? 'bg-indigo-600 text-white font-semibold shadow-xs'
+                : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'"
+              class="rounded-full px-3 py-1 text-xs font-medium transition cursor-pointer"
+              @click="selectVia(opt.value)"
             >{{ opt.label }}</button>
           </div>
 

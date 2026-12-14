@@ -127,6 +127,7 @@ export interface FolderFilterParams {
     creating_user?: string
     state?: string
     operacion?: string
+    via?: string
     has_documents?: string
     needs_signing?: string
     desde?: string
@@ -321,6 +322,7 @@ export const api = {
             if (params?.creating_user) query.set('creating_user', params.creating_user)
             if (params?.state) query.set('state', params.state)
             if (params?.operacion) query.set('operacion', params.operacion)
+            if (params?.via) query.set('via', params.via)
             if (params?.has_documents) query.set('has_documents', params.has_documents)
             if (params?.needs_signing) query.set('needs_signing', params.needs_signing)
             if (params?.desde) query.set('desde', params.desde)
