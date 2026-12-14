@@ -489,7 +489,7 @@ export const api = {
         checklistDefaults: () => request<ApiChecklistDefaults>('/agents/checklist-defaults'),
         saveChecklistDefaults: (payload: { importacion: number[]; exportacion: number[] }) =>
             request<ApiChecklistDefaults>('/agents/checklist-defaults', {
-                method: 'PUT',
+                method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload),
             }),
