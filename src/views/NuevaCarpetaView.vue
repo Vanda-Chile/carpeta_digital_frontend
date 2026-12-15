@@ -2,6 +2,7 @@
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import AppHeader from '../components/AppHeader.vue'
+import AppIcon from '../components/AppIcon.vue'
 import { api, type ApiClient, type ApiAgent, type ApiChecklistDefaults, type ApiDocumentType, type TransportVia } from '../api'
 
 const router = useRouter()
@@ -238,7 +239,8 @@ async function submit() {
     <div class="flex-1 flex flex-col items-center justify-center px-4 py-10">
       <div class="w-full max-w-md">
 
-        <p class="text-center text-gray-500 text-sm mb-6">
+        <p data-tour="new-folder" class="flex items-center justify-center gap-2 text-center text-gray-500 text-sm mb-6">
+          <AppIcon name="folder-plus" class="text-base text-indigo-500" />
           Complete los datos para crear una nueva carpeta de despacho
         </p>
 

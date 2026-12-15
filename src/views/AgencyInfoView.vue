@@ -2,6 +2,7 @@
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import AppHeader from '../components/AppHeader.vue'
+import AppIcon from '../components/AppIcon.vue'
 import AgentModal from '../components/AgentModal.vue'
 import CertificateModal from '../components/CertificateModal.vue'
 import { api, type ApiAgencyDetails, type ApiAgent, type ApiChecklistType, type ApiDocumentType, type TransportVia } from '../api'
@@ -231,7 +232,10 @@ onBeforeUnmount(() => {
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
         <div>
           <div class="flex items-center gap-3">
-            <h1 class="text-2xl font-black text-slate-900 tracking-tight">Datos Agencia</h1>
+            <h1 class="flex items-center gap-2 text-2xl font-black text-slate-900 tracking-tight">
+              <AppIcon name="building" class="text-2xl text-indigo-500" />
+              Datos Agencia
+            </h1>
             <span
               v-if="agency?.systemFlag"
               class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300"

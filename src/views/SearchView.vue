@@ -3,6 +3,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useFolderStore } from '../stores/folderStore'
 import AppHeader from '../components/AppHeader.vue'
+import AppIcon from '../components/AppIcon.vue'
 import { api, type ApiAgent } from '../api'
 
 const router = useRouter()
@@ -185,7 +186,10 @@ function openFolder(uuid: string) {
 
     <main class="w-full px-8 py-8">
 
-      <h1 class="text-xl font-bold text-gray-900 mb-6">Buscar Carpeta</h1>
+      <h1 data-tour="search" class="flex items-center gap-2 text-xl font-bold text-gray-900 mb-6">
+        <AppIcon name="search" class="text-xl text-indigo-500" />
+        Buscar Carpeta
+      </h1>
 
       <!-- ── Filter bar ──────────────────────────────────────────────────────── -->
       <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 mb-6">

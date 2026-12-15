@@ -2,6 +2,7 @@
 import { computed, ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import AppHeader from '../components/AppHeader.vue'
+import AppIcon from '../components/AppIcon.vue'
 import { api, type ApiAllowlistEntry } from '../api'
 
 interface RuleDraft {
@@ -190,7 +191,10 @@ function ruleCount(group: AllowlistGroup) {
     <main class="max-w-7xl mx-auto w-full px-4 py-8">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div>
-          <h1 class="text-xl font-bold text-gray-900">Direcciones permitidas</h1>
+          <h1 class="flex items-center gap-2 text-xl font-bold text-gray-900">
+            <AppIcon name="shield" class="text-xl text-indigo-500" />
+            Direcciones permitidas
+          </h1>
           <p class="text-xs text-gray-500 mt-1">
             Grupos de redes que pueden abrir un enlace de descarga. Cada grupo puede tener varias direcciones.
           </p>

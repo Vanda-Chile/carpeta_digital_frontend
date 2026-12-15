@@ -2,6 +2,7 @@
 import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import AppHeader from '../components/AppHeader.vue'
+import AppIcon from '../components/AppIcon.vue'
 import { useAuthStore } from '../stores/authStore'
 import { api, type ApiOrganization, type ApiOrganizationUser } from '../api'
 
@@ -172,7 +173,10 @@ onMounted(() => {
         <!-- Top Title & Action Bar -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
           <div>
-            <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Administración de Organizaciones</h1>
+            <h1 class="flex items-center gap-2 text-2xl font-extrabold text-slate-900 tracking-tight">
+              <AppIcon name="sitemap" class="text-2xl text-indigo-500" />
+              Administración de Organizaciones
+            </h1>
             <p class="text-sm text-slate-500 mt-1">
               Cree organizaciones, configure flags del sistema y gestione accesos de usuarios.
             </p>

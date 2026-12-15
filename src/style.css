@@ -1,1 +1,78 @@
 @import "tailwindcss";
+
+[id$="-vjt-tooltip"] {
+  background-color: #fff;
+  color: #1f2937;
+  padding: 0.9rem 1rem 0.85rem;
+  border-radius: 0.85rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  max-width: 22rem;
+  font-family: inherit;
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.18);
+}
+
+[id$="-vjt-arrow"]::before {
+  background-color: #fff;
+}
+
+[class*="vjt-highlight"] {
+  outline: 2px solid #4f46e5;
+  outline-offset: 4px;
+  border-radius: 0.75rem;
+}
+
+.vjt-actions {
+  margin-top: 0.85rem;
+}
+
+.vjt-actions button {
+  border: 1px solid #e5e7eb;
+  border-radius: 0.5rem;
+  background-color: #fff;
+  color: #374151;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.vjt-actions button:hover {
+  background-color: #f9fafb;
+  color: #111827;
+}
+
+.vjt-actions button:last-child {
+  background-color: #4f46e5;
+  border-color: #4f46e5;
+  color: #fff;
+}
+
+.vjt-actions button:last-child:hover {
+  background-color: #4338ca;
+  color: #fff;
+}
+
+.cd-tour-progress {
+  margin: 0 0 0.35rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #4f46e5;
+}
+
+.cd-tour-title {
+  margin: 0 0 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+.cd-tour-body p {
+  margin: 0;
+  color: #4b5563;
+}
+
+.cd-tour-body p + p {
+  margin-top: 0.4rem;
+}

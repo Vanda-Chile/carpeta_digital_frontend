@@ -2,6 +2,7 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import AppHeader from '../components/AppHeader.vue'
+import AppIcon from '../components/AppIcon.vue'
 import { useAuthStore } from '../stores/authStore'
 import { api, type ApiRevision, type ApiObservation, type ApiDocumentType } from '../api'
 
@@ -147,7 +148,10 @@ onMounted(() => {
     <main class="max-w-7xl mx-auto w-full px-4 py-8">
       <!-- Title -->
       <div class="mb-6">
-        <h1 class="text-xl font-bold text-gray-900">Buscar Revisiones</h1>
+        <h1 class="flex items-center gap-2 text-xl font-bold text-gray-900">
+          <AppIcon name="file-edit" class="text-xl text-indigo-500" />
+          Buscar Revisiones
+        </h1>
         <p class="text-xs text-gray-500 mt-1">Historial de revisiones de documentos y registro de novedades por carpeta</p>
       </div>
 

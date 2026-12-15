@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import AppHeader from '../components/AppHeader.vue'
+import AppIcon from '../components/AppIcon.vue'
 import { api, type ApiDocumentType } from '../api'
 
 interface Draft {
@@ -83,7 +84,10 @@ onMounted(load)
     <AppHeader />
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div class="mb-6">
-        <h1 class="text-2xl font-black text-slate-900 tracking-tight">Tipos de documento</h1>
+        <h1 class="flex items-center gap-2 text-2xl font-black text-slate-900 tracking-tight">
+          <AppIcon name="file" class="text-2xl text-indigo-500" />
+          Tipos de documento
+        </h1>
         <p class="text-xs text-slate-500 mt-1">
           El tipo CDE es el valor del esquema que se escribe en CARPETA.xml. La observación del documento se escribe aparte, en la descripción.
         </p>

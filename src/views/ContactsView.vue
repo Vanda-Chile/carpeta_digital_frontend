@@ -2,6 +2,7 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import AppHeader from '../components/AppHeader.vue'
+import AppIcon from '../components/AppIcon.vue'
 import { api, type ApiContact } from '../api'
 import { useAuthStore } from '../stores/authStore'
 
@@ -112,7 +113,10 @@ async function handleDelete(contact: ApiContact) {
       <!-- Title & Actions -->
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div>
-          <h1 class="text-xl font-bold text-gray-900">Contactos Aduana</h1>
+          <h1 class="flex items-center gap-2 text-xl font-bold text-gray-900">
+            <AppIcon name="address-book" class="text-xl text-indigo-500" />
+            Contactos Aduana
+          </h1>
           <p class="text-xs text-gray-500 mt-1">Gestión de contactos institucionales de aduana</p>
         </div>
         <button

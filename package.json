@@ -9,7 +9,9 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@globalhive/vuejs-tour": "^3.1.1",
     "pinia": "^3.0.4",
+    "primeicons": "^8.1.0",
     "vue": "^3.5.32",
     "vue-router": "^4.6.4"
   },

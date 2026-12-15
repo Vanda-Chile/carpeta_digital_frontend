@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/authStore'
+import AppIcon from '../components/AppIcon.vue'
 
 const router = useRouter()
 const auth = useAuthStore()
@@ -27,11 +28,7 @@ async function handleLogin() {
       <!-- Logo / brand -->
       <div class="text-center mb-8">
         <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-indigo-600 mb-4">
-          <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" stroke-width="2"
-            viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round"
-              d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V7z" />
-          </svg>
+          <AppIcon name="folder" class="text-3xl text-white" />
         </div>
         <h1 class="text-2xl font-bold text-gray-900">Carpeta Digital</h1>
         <p class="mt-1 text-sm text-gray-500">Iniciá sesión para continuar</p>
