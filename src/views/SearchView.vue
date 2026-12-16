@@ -192,7 +192,7 @@ function openFolder(uuid: string) {
       </h1>
 
       <!-- ── Filter bar ──────────────────────────────────────────────────────── -->
-      <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 mb-6">
+      <div data-tour="search-filters" class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 mb-6">
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
 
           <!-- Despacho -->
@@ -404,6 +404,7 @@ function openFolder(uuid: string) {
         </div>
       </div>
 
+      <div data-tour="search-results">
       <!-- ── Table ───────────────────────────────────────────────────────────── -->
       <div v-if="store.loading" class="flex justify-center py-20">
         <svg class="animate-spin w-5 h-5 text-indigo-500" fill="none" viewBox="0 0 24 24">
@@ -578,6 +579,7 @@ function openFolder(uuid: string) {
           </div>
         </div>
 
+      </div>
       </div>
 
     </main>

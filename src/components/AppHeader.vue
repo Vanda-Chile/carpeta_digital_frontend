@@ -2,7 +2,7 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/authStore'
-import { CLOSE_MENUS_EVENT, openAppGuide } from '../tour/guide'
+import { CLOSE_MENUS_EVENT, OPEN_ADMIN_EVENT, OPEN_CARPETAS_EVENT, openAppGuide } from '../tour/guide'
 import AppIcon from './AppIcon.vue'
 
 defineProps<{
@@ -52,8 +52,26 @@ function closeMenus() {
   closeAdminMenu()
 }
 
-onMounted(() => window.addEventListener(CLOSE_MENUS_EVENT, closeMenus))
-onBeforeUnmount(() => window.removeEventListener(CLOSE_MENUS_EVENT, closeMenus))
+function openCarpetasMenu() {
+  adminMenuOpen.value = false
+  menuOpen.value = true
+}
+
+function openAdminMenu() {
+  menuOpen.value = false
+  adminMenuOpen.value = true
+}
+
+onMounted(() => {
+  window.addEventListener(CLOSE_MENUS_EVENT, closeMenus)
+  window.addEventListener(OPEN_CARPETAS_EVENT, openCarpetasMenu)
+  window.addEventListener(OPEN_ADMIN_EVENT, openAdminMenu)
+})
+onBeforeUnmount(() => {
+  window.removeEventListener(CLOSE_MENUS_EVENT, closeMenus)
+  window.removeEventListener(OPEN_CARPETAS_EVENT, openCarpetasMenu)
+  window.removeEventListener(OPEN_ADMIN_EVENT, openAdminMenu)
+})
 </script>
 
 <template>
@@ -137,6 +155,7 @@ onBeforeUnmount(() => window.removeEventListener(CLOSE_MENUS_EVENT, closeMenus))
         >
           <div
             v-if="menuOpen"
+            data-tour="carpetas-menu"
             class="absolute right-0 mt-1 w-48 bg-white rounded-xl shadow-lg border border-gray-100
                    py-1 origin-top-right"
             role="menu"
@@ -221,6 +240,7 @@ onBeforeUnmount(() => window.removeEventListener(CLOSE_MENUS_EVENT, closeMenus))
           leave-to-class="opacity-0 scale-95"
         ><div
             v-if="adminMenuOpen"
+            data-tour="admin-menu"
             class="absolute right-0 mt-1 w-56 bg-white rounded-xl shadow-lg border border-gray-100
                    py-1 origin-top-right"
             role="menu"
@@ -280,6 +300,7 @@ onBeforeUnmount(() => window.removeEventListener(CLOSE_MENUS_EVENT, closeMenus))
         </transition>
       </div>
 
+      <div data-tour="session" class="flex items-center gap-1 sm:gap-3 shrink-0">
       <button
         type="button"
         data-tour="help"
@@ -306,6 +327,7 @@ onBeforeUnmount(() => window.removeEventListener(CLOSE_MENUS_EVENT, closeMenus))
         >
           <AppIcon name="sign-out" class="text-base" />
         </button>
+      </div>
       </div>
 
     </div>

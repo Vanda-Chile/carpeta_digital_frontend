@@ -156,7 +156,7 @@ onMounted(() => {
       </div>
 
       <!-- Filter bar -->
-      <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-4 mb-6">
+      <div data-tour="revision-filters" class="bg-white rounded-2xl border border-gray-200 shadow-sm p-4 mb-6">
         <form @submit.prevent="handleSearch" class="flex flex-wrap items-center gap-3">
           <!-- Search input -->
           <div class="flex-1 min-w-[200px]">
@@ -255,6 +255,7 @@ onMounted(() => {
         </form>
       </div>
 
+      <div data-tour="revision-results">
       <!-- Loading State -->
       <div v-if="loading" class="flex justify-center py-20">
         <svg class="animate-spin w-6 h-6 text-indigo-500" fill="none" viewBox="0 0 24 24">
@@ -371,6 +372,7 @@ onMounted(() => {
             </tr>
           </tbody>
         </table>
+      </div>
       </div>
     </main>
 

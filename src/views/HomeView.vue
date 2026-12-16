@@ -61,6 +61,7 @@ onMounted(() => {
     <AppHeader />
 
     <main class="max-w-7xl mx-auto w-full px-4 py-10">
+      <div data-tour="activity">
 
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
         <div>
@@ -130,6 +131,7 @@ onMounted(() => {
             <span class="text-xs text-gray-400">con carpetas</span>
           </div>
         </div>
+      </div>
       </div>
 
     </main>

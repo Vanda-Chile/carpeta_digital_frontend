@@ -244,7 +244,7 @@ async function submit() {
           Complete los datos para crear una nueva carpeta de despacho
         </p>
 
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 space-y-5">
+        <div data-tour="new-form" class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 space-y-5">
 
           <!-- Número de despacho -->
           <div>
@@ -437,7 +437,7 @@ async function submit() {
           </div>
 
           <!-- Checklist -->
-          <div>
+          <div data-tour="new-docs">
             <label class="block text-sm font-medium text-gray-700 mb-1" for="checklist-tipo">
               Documentos requeridos
             </label>

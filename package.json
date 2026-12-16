@@ -9,7 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@globalhive/vuejs-tour": "^3.1.1",
+    "driver.js": "^1.14.0",
     "pinia": "^3.0.4",
     "primeicons": "^8.1.0",
     "vue": "^3.5.32",

@@ -280,6 +280,7 @@ onBeforeUnmount(() => {
       </div>
 
       <template v-else-if="agency">
+        <div data-tour="agency-main">
         <!-- Organization Info Banner Card -->
         <div class="bg-white rounded-3xl p-6 mb-8 border border-slate-100 shadow-sm">
           <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -432,9 +433,10 @@ onBeforeUnmount(() => {
             </table>
           </div>
         </div>
+        </div>
 
         <!-- Section: Default checklists -->
-        <div ref="checklistRef" class="bg-white rounded-3xl p-6 mt-8 border border-slate-100 shadow-sm">
+        <div ref="checklistRef" data-tour="agency-checklist" class="bg-white rounded-3xl p-6 mt-8 border border-slate-100 shadow-sm">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
             <div>
               <h3 class="text-base font-bold text-slate-900">Checklist por defecto</h3>
