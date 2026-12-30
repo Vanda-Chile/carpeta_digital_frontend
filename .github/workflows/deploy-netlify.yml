@@ -31,14 +31,37 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Verify required env vars
+        run: |
+          MISSING=0
+          for VAR in VITE_GATEWAY_URL VITE_GATEWAY_APIKEY VITE_IAM_URL VITE_PRODUCTO_ID VITE_PLAN_DEFAULT_ID; do
+            VAL="${!VAR}"
+            if [ -z "$VAL" ]; then
+              echo "::error::Falta la variable/secret: $VAR"
+              MISSING=1
+            else
+              echo "$VAR: OK (longitud: ${#VAL})"
+            fi
+          done
+          if [ "$MISSING" -eq 1 ]; then
+            echo "Verifica que estén definidas en Repository Secrets o Repository Variables (no solo dentro de un Environment)."
+            exit 1
+          fi
+        env:
+          VITE_GATEWAY_URL: ${{ vars.VITE_GATEWAY_URL || secrets.VITE_GATEWAY_URL }}
+          VITE_GATEWAY_APIKEY: ${{ secrets.VITE_GATEWAY_APIKEY || vars.VITE_GATEWAY_APIKEY }}
+          VITE_IAM_URL: ${{ vars.VITE_IAM_URL || secrets.VITE_IAM_URL }}
+          VITE_PRODUCTO_ID: ${{ vars.VITE_PRODUCTO_ID || secrets.VITE_PRODUCTO_ID }}
+          VITE_PLAN_DEFAULT_ID: ${{ vars.VITE_PLAN_DEFAULT_ID || secrets.VITE_PLAN_DEFAULT_ID }}
+
       - name: Type-check & Build
         run: npm run build
         env:
-          VITE_GATEWAY_URL: ${{ vars.VITE_GATEWAY_URL }}
-          VITE_GATEWAY_APIKEY: ${{ secrets.VITE_GATEWAY_APIKEY }}
-          VITE_IAM_URL: ${{ vars.VITE_IAM_URL }}
-          VITE_PRODUCTO_ID: ${{ vars.VITE_PRODUCTO_ID }}
-          VITE_PLAN_DEFAULT_ID: ${{ vars.VITE_PLAN_DEFAULT_ID }}
+          VITE_GATEWAY_URL: ${{ vars.VITE_GATEWAY_URL || secrets.VITE_GATEWAY_URL }}
+          VITE_GATEWAY_APIKEY: ${{ secrets.VITE_GATEWAY_APIKEY || vars.VITE_GATEWAY_APIKEY }}
+          VITE_IAM_URL: ${{ vars.VITE_IAM_URL || secrets.VITE_IAM_URL }}
+          VITE_PRODUCTO_ID: ${{ vars.VITE_PRODUCTO_ID || secrets.VITE_PRODUCTO_ID }}
+          VITE_PLAN_DEFAULT_ID: ${{ vars.VITE_PLAN_DEFAULT_ID || secrets.VITE_PLAN_DEFAULT_ID }}
 
       - name: Deploy Preview to Netlify (Pull Request)
         if: github.event_name == 'pull_request'
