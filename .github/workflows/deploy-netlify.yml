@@ -1,0 +1,73 @@
+name: CI/CD - Deploy to Netlify
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+    branches:
+      - master
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build-and-deploy:
+    name: Build & Deploy
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type-check & Build
+        run: npm run build
+        env:
+          VITE_GATEWAY_URL: ${{ vars.VITE_GATEWAY_URL }}
+          VITE_GATEWAY_APIKEY: ${{ secrets.VITE_GATEWAY_APIKEY }}
+          VITE_IAM_URL: ${{ vars.VITE_IAM_URL }}
+          VITE_PRODUCTO_ID: ${{ vars.VITE_PRODUCTO_ID }}
+          VITE_PLAN_DEFAULT_ID: ${{ vars.VITE_PLAN_DEFAULT_ID }}
+
+      - name: Deploy Preview to Netlify (Pull Request)
+        if: github.event_name == 'pull_request'
+        run: |
+          DEPLOY_OUTPUT=$(npx --yes netlify-cli deploy \
+            --dir=dist \
+            --alias="pr-${{ github.event.pull_request.number }}" \
+            --message="PR #${{ github.event.pull_request.number }} - ${{ github.sha }}" \
+            --json)
+          DEPLOY_URL=$(echo "$DEPLOY_OUTPUT" | jq -r '.deploy_url')
+          echo "### Preview Deploy en Netlify" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **URL:** $DEPLOY_URL" >> "$GITHUB_STEP_SUMMARY"
+          echo "Preview URL: $DEPLOY_URL"
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+
+      - name: Deploy to Production on Netlify
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        run: |
+          DEPLOY_OUTPUT=$(npx --yes netlify-cli deploy \
+            --prod \
+            --dir=dist \
+            --message="Production deploy - ${{ github.sha }}" \
+            --json)
+          SITE_URL=$(echo "$DEPLOY_OUTPUT" | jq -r '.url')
+          echo "### Production Deploy en Netlify" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **URL:** $SITE_URL" >> "$GITHUB_STEP_SUMMARY"
+          echo "Production URL: $SITE_URL"
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
