@@ -67,6 +67,7 @@ jobs:
         if: github.event_name == 'pull_request'
         run: |
           DEPLOY_OUTPUT=$(npx --yes netlify-cli deploy \
+            --no-build \
             --dir=dist \
             --alias="pr-${{ github.event.pull_request.number }}" \
             --message="PR #${{ github.event.pull_request.number }} - ${{ github.sha }}" \
@@ -84,6 +85,7 @@ jobs:
         run: |
           DEPLOY_OUTPUT=$(npx --yes netlify-cli deploy \
             --prod \
+            --no-build \
             --dir=dist \
             --message="Production deploy - ${{ github.sha }}" \
             --json)
